@@ -38,13 +38,13 @@ public final class ParCoolCompat {
     public static void updateStaminaAppearance(ClientTickEvent.Post event) {
         boolean staminaNotFull = isStaminaNotFull();
         if (staminaNotFull && !staminaWasNotFull) {
-            useFadeTransition = isHotbarVisible() || isHungerVisible();
+            useFadeTransition = isHotbarVisible() || isExperienceBarVisible() || isHungerVisible();
             moveStaminaIn();
         } else if (staminaNotFull) {
             moveStaminaIn();
         } else {
             if (staminaWasNotFull) {
-                useFadeTransition = isHotbarVisible() || isHungerVisible();
+                useFadeTransition = isHotbarVisible() || isExperienceBarVisible() || isHungerVisible();
             }
             moveStaminaOut();
         }
@@ -161,6 +161,10 @@ public final class ParCoolCompat {
 
     private static boolean isHotbarVisible() {
         return !ComponentRenderer.HOTBAR.isActive() || !Components.Hotbar.fullyHidden();
+    }
+
+    private static boolean isExperienceBarVisible() {
+        return !ComponentRenderer.EXPERIENCE_BAR.isActive() || !Components.ExperienceBar.fullyHidden();
     }
 
     private static boolean isHungerVisible() {
