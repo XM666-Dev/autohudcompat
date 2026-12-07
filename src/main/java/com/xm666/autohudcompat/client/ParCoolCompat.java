@@ -1,0 +1,203 @@
+package com.xm666.autohudcompat.client;
+
+import com.alrex.parcool.common.attachment.Attachments;
+import com.alrex.parcool.common.attachment.common.ReadonlyStamina;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.xm666.autohudcompat.AutoHudCompat;
+import com.xm666.autohudcompat.config.ClientConfig;
+import mod.crend.autohud.AutoHud;
+import mod.crend.autohud.component.Components;
+import mod.crend.autohud.render.AutoHudRenderer;
+import mod.crend.autohud.render.ComponentRenderer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+
+@EventBusSubscriber(modid = AutoHudCompat.MODID, value = Dist.CLIENT)
+public final class ParCoolCompat {
+    private static final ResourceLocation STAMINA_LAYER =
+            ResourceLocation.fromNamespaceAndPath("parcool", "hud.stamina");
+    private static final int STAMINA_ICON_HEIGHT = 9;
+    private static final int STATUS_BAR_ROW_HEIGHT = 10;
+    private static final int BOTTOM_MARGIN = 3;
+
+    private static boolean usingHungerTransform;
+    private static boolean usingBottomTransform;
+    private static boolean staminaWasNotFull;
+    private static boolean useFadeTransition;
+    private static double staminaAnimationOffset = 1.0;
+    private static double staminaAnimationOffsetDelta;
+
+    @SubscribeEvent
+    public static void updateStaminaAppearance(ClientTickEvent.Post event) {
+        boolean staminaNotFull = isStaminaNotFull();
+        if (staminaNotFull && !staminaWasNotFull) {
+            useFadeTransition = isHotbarVisible() || isHungerVisible();
+            moveStaminaIn();
+        } else if (staminaNotFull) {
+            moveStaminaIn();
+        } else {
+            if (staminaWasNotFull) {
+                useFadeTransition = isHotbarVisible() || isHungerVisible();
+            }
+            moveStaminaOut();
+        }
+
+        staminaWasNotFull = staminaNotFull;
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+    public static void beforeStaminaRender(RenderGuiLayerEvent.Pre event) {
+        if (!STAMINA_LAYER.equals(event.getName()) || event.isCanceled()) {
+            return;
+        }
+
+        if (!ComponentRenderer.HUNGER.isActive()) {
+            return;
+        }
+
+        if (shouldKeepStaminaRendering()) {
+            beginStaminaTransform(event);
+            return;
+        }
+
+        if (!ComponentRenderer.HUNGER.doRender()) {
+            event.setCanceled(true);
+            return;
+        }
+
+        ComponentRenderer.HUNGER.beginRender(event.getGuiGraphics());
+        usingHungerTransform = true;
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void cleanupCanceledStaminaRender(RenderGuiLayerEvent.Pre event) {
+        if (STAMINA_LAYER.equals(event.getName()) && event.isCanceled()) {
+            endStaminaTransform(event.getGuiGraphics());
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void afterStaminaRender(RenderGuiLayerEvent.Post event) {
+        if (STAMINA_LAYER.equals(event.getName())) {
+            endStaminaTransform(event.getGuiGraphics());
+        }
+    }
+
+    private static void endStaminaTransform(net.minecraft.client.gui.GuiGraphics graphics) {
+        if (usingHungerTransform) {
+            ComponentRenderer.HUNGER.endRender(graphics);
+            usingHungerTransform = false;
+        }
+
+        if (usingBottomTransform) {
+            graphics.pose().popPose();
+            usingBottomTransform = false;
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        }
+    }
+
+    private static void beginStaminaTransform(RenderGuiLayerEvent.Pre event) {
+        int rightHeight = Minecraft.getInstance().gui.rightHeight;
+        int bottomOffset = Math.max(
+                0, rightHeight - STAMINA_ICON_HEIGHT - BOTTOM_MARGIN);
+        double hideProgress = Components.Hunger.offset
+                + AutoHudRenderer.tickDelta * Components.Hunger.offsetDelta;
+        hideProgress = Math.clamp(hideProgress, 0.0, 1.0);
+
+        double targetOffset;
+        if (ClientConfig.STICK_STAMINA_TO_BOTTOM.get()) {
+            targetOffset = bottomOffset * hideProgress;
+        } else {
+            targetOffset = ComponentRenderer.HUNGER.doRender()
+                    ? STATUS_BAR_ROW_HEIGHT * hideProgress
+                    : 0.0;
+        }
+        double offscreenOffset = rightHeight + BOTTOM_MARGIN;
+        double animationOffset = Math.clamp(
+                staminaAnimationOffset + AutoHudRenderer.tickDelta * staminaAnimationOffsetDelta,
+                0.0,
+                1.0);
+        double renderOffset = useFadeTransition
+                ? targetOffset
+                : targetOffset + (offscreenOffset - targetOffset) * animationOffset;
+
+        event.getGuiGraphics().pose().pushPose();
+        event.getGuiGraphics().pose().translate(0, renderOffset, 0);
+        usingBottomTransform = true;
+    }
+
+    private static boolean isStaminaNotFull() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+
+        ReadonlyStamina stamina = player.getData(Attachments.STAMINA);
+        return stamina.value() < stamina.max();
+    }
+
+    public static boolean shouldKeepStaminaRendering() {
+        return isStaminaNotFull() || staminaAnimationOffset < 1.0;
+    }
+
+    public static float getStaminaTransitionAlpha() {
+        if (!useFadeTransition) {
+            return 1.0F;
+        }
+
+        double animationOffset = Math.clamp(
+                staminaAnimationOffset + AutoHudRenderer.tickDelta * staminaAnimationOffsetDelta,
+                0.0,
+                1.0);
+        return (float) (1.0 - animationOffset);
+    }
+
+    private static boolean isHotbarVisible() {
+        return !ComponentRenderer.HOTBAR.isActive() || !Components.Hotbar.fullyHidden();
+    }
+
+    private static boolean isHungerVisible() {
+        return !ComponentRenderer.HUNGER.isActive() || !Components.Hunger.fullyHidden();
+    }
+
+    private static void moveStaminaIn() {
+        if (AutoHud.config.animationNone()) {
+            staminaAnimationOffset = 0.0;
+            staminaAnimationOffsetDelta = 0.0;
+            return;
+        }
+
+        staminaAnimationOffset = Math.max(0.0, staminaAnimationOffset + staminaAnimationOffsetDelta);
+        double speed = Math.sqrt(0.01 + staminaAnimationOffset)
+                * 0.1
+                * AutoHud.config.animationSpeedMoveIn()
+                * Components.Hunger.config.speedMultiplier();
+        staminaAnimationOffsetDelta = staminaAnimationOffset - speed <= 0.0
+                ? -staminaAnimationOffset
+                : -speed;
+    }
+
+    private static void moveStaminaOut() {
+        if (AutoHud.config.animationNone()) {
+            staminaAnimationOffset = 1.0;
+            staminaAnimationOffsetDelta = 0.0;
+            return;
+        }
+
+        staminaAnimationOffset = Math.min(1.0, staminaAnimationOffset + staminaAnimationOffsetDelta);
+        double speed = Math.sqrt(0.01 + staminaAnimationOffset)
+                * 0.1
+                * AutoHud.config.animationSpeedMoveOut()
+                * Components.Hunger.config.speedMultiplier();
+        staminaAnimationOffsetDelta = staminaAnimationOffset + speed >= 1.0
+                ? 1.0 - staminaAnimationOffset
+                : speed;
+    }
+}
