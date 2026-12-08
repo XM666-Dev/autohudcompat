@@ -3,7 +3,6 @@ package com.xm666.autohudcompat.client;
 import com.alrex.parcool.common.attachment.Attachments;
 import com.alrex.parcool.common.attachment.common.ReadonlyStamina;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.xm666.autohudcompat.AutoHudCompat;
 import com.xm666.autohudcompat.config.ClientConfig;
 import mod.crend.autohud.AutoHud;
 import mod.crend.autohud.component.Components;
@@ -12,15 +11,12 @@ import mod.crend.autohud.render.ComponentRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 
-@EventBusSubscriber(modid = AutoHudCompat.MODID, value = Dist.CLIENT)
 public final class ParCoolCompat {
     private static final ResourceLocation STAMINA_LAYER =
             ResourceLocation.fromNamespaceAndPath("parcool", "hud.stamina");
