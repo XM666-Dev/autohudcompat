@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
@@ -23,9 +24,9 @@ import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 public final class ParCoolCompat {
     private static final ResourceLocation STAMINA_LAYER =
             ResourceLocation.fromNamespaceAndPath("parcool", "hud.stamina");
+    private static final String WELL_SEASONED_MOD_ID = "well_seasoned";
     private static final int STAMINA_ICON_HEIGHT = 9;
     private static final int STATUS_BAR_ROW_HEIGHT = 10;
-    private static final int BOTTOM_MARGIN = 3;
 
     private static boolean usingHungerTransform;
     private static boolean usingBottomTransform;
@@ -36,6 +37,10 @@ public final class ParCoolCompat {
 
     @SubscribeEvent
     public static void updateStaminaAppearance(ClientTickEvent.Post event) {
+        if (!isStaminaCompatibilityEnabled()) {
+            return;
+        }
+
         boolean staminaNotFull = isStaminaNotFull();
         if (staminaNotFull && !staminaWasNotFull) {
             useFadeTransition = isHotbarVisible() || isExperienceBarVisible() || isHungerVisible();
@@ -54,7 +59,7 @@ public final class ParCoolCompat {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void beforeStaminaRender(RenderGuiLayerEvent.Pre event) {
-        if (!STAMINA_LAYER.equals(event.getName()) || event.isCanceled()) {
+        if (!isStaminaCompatibilityEnabled() || !STAMINA_LAYER.equals(event.getName()) || event.isCanceled()) {
             return;
         }
 
@@ -105,8 +110,9 @@ public final class ParCoolCompat {
 
     private static void beginStaminaTransform(RenderGuiLayerEvent.Pre event) {
         int rightHeight = Minecraft.getInstance().gui.rightHeight;
+        int bottomDistance = ClientConfig.STAMINA_BOTTOM_DISTANCE.get();
         int bottomOffset = Math.max(
-                0, rightHeight - STAMINA_ICON_HEIGHT - BOTTOM_MARGIN);
+                0, rightHeight - STAMINA_ICON_HEIGHT - bottomDistance);
         double hideProgress = Components.Hunger.offset
                 + AutoHudRenderer.tickDelta * Components.Hunger.offsetDelta;
         hideProgress = Math.clamp(hideProgress, 0.0, 1.0);
@@ -115,11 +121,11 @@ public final class ParCoolCompat {
         if (ClientConfig.STICK_STAMINA_TO_BOTTOM.get()) {
             targetOffset = bottomOffset * hideProgress;
         } else {
-            targetOffset = ComponentRenderer.HUNGER.doRender()
+            targetOffset = isHungerActuallyRendered()
                     ? STATUS_BAR_ROW_HEIGHT * hideProgress
                     : 0.0;
         }
-        double offscreenOffset = rightHeight + BOTTOM_MARGIN;
+        double offscreenOffset = rightHeight + bottomDistance;
         double animationOffset = Math.clamp(
                 staminaAnimationOffset + AutoHudRenderer.tickDelta * staminaAnimationOffsetDelta,
                 0.0,
@@ -144,10 +150,15 @@ public final class ParCoolCompat {
     }
 
     public static boolean shouldKeepStaminaRendering() {
-        return isStaminaNotFull() || staminaAnimationOffset < 1.0;
+        return isStaminaCompatibilityEnabled()
+                && (isStaminaNotFull() || staminaAnimationOffset < 1.0);
     }
 
     public static float getStaminaTransitionAlpha() {
+        if (!isStaminaCompatibilityEnabled()) {
+            return 1.0F;
+        }
+
         if (!useFadeTransition) {
             return 1.0F;
         }
@@ -159,6 +170,15 @@ public final class ParCoolCompat {
         return (float) (1.0 - animationOffset);
     }
 
+    public static int getStaminaRightHeight(int rightHeight) {
+        if (isStaminaCompatibilityEnabled()
+                && isHiddenHungerCompatibilityEnabled()
+                && ComponentRenderer.HUNGER.doRender()) {
+            return Math.max(0, rightHeight - STATUS_BAR_ROW_HEIGHT);
+        }
+        return rightHeight;
+    }
+
     private static boolean isHotbarVisible() {
         return !ComponentRenderer.HOTBAR.isActive() || !Components.Hotbar.fullyHidden();
     }
@@ -168,7 +188,21 @@ public final class ParCoolCompat {
     }
 
     private static boolean isHungerVisible() {
-        return !ComponentRenderer.HUNGER.isActive() || !Components.Hunger.fullyHidden();
+        return !isHiddenHungerCompatibilityEnabled()
+                && (!ComponentRenderer.HUNGER.isActive() || !Components.Hunger.fullyHidden());
+    }
+
+    private static boolean isHungerActuallyRendered() {
+        return !isHiddenHungerCompatibilityEnabled() && ComponentRenderer.HUNGER.doRender();
+    }
+
+    private static boolean isStaminaCompatibilityEnabled() {
+        return ClientConfig.ENABLE_STAMINA_COMPATIBILITY.get();
+    }
+
+    private static boolean isHiddenHungerCompatibilityEnabled() {
+        return ClientConfig.FORCE_HIDDEN_HUNGER_COMPATIBILITY.get()
+                || ModList.get().isLoaded(WELL_SEASONED_MOD_ID);
     }
 
     private static void moveStaminaIn() {

@@ -81,6 +81,8 @@ configurations {
 dependencies {
     implementation "curse.maven:auto-hud-623806:9011389"
     implementation "curse.maven:parcool-482378:7760593"
+    implementation "curse.maven:well-seasoned-1644991:8982080"
+    implementation "curse.maven:syrup-library-1647641:10092205"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

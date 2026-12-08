@@ -1,0 +1,13 @@
+{
+  "autohudcompat.configuration.title": "AutoHud 兼容配置",
+  "autohudcompat.configuration.section.autohudcompat.client.toml.title": "客户端配置",
+  "autohudcompat.configuration.section.autohudcompat.client.toml": "客户端配置",
+  "autohudcompat.configuration.enableStaminaCompatibility": "启用精力条兼容",
+  "autohudcompat.configuration.enableStaminaCompatibility.tooltip": "启用 AutoHud 对 ParCool 精力条的兼容功能。",
+  "autohudcompat.configuration.forceHiddenHungerCompatibility": "强制启用隐藏饥饿条兼容",
+  "autohudcompat.configuration.forceHiddenHungerCompatibility.tooltip": "即使未安装 Well Seasoned，也将饥饿条视为已被隐藏。其他模组隐藏饥饿条时可启用此项。",
+  "autohudcompat.configuration.stickStaminaToBottom": "将精力条固定到底部",
+  "autohudcompat.configuration.stickStaminaToBottom.tooltip": "饥饿条隐藏时，使 ParCool 精力条保持在屏幕底部附近。",
+  "autohudcompat.configuration.staminaBottomDistance": "精力条底部距离",
+  "autohudcompat.configuration.staminaBottomDistance.tooltip": "精力条与屏幕底部之间的像素距离。在精力条固定到底部时生效。"
+}

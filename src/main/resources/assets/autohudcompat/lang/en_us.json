@@ -1,0 +1,13 @@
+{
+  "autohudcompat.configuration.title": "AutoHud Compat Configuration",
+  "autohudcompat.configuration.section.autohudcompat.client.toml.title": "Client Configuration",
+  "autohudcompat.configuration.section.autohudcompat.client.toml": "Client Configuration",
+  "autohudcompat.configuration.enableStaminaCompatibility": "Enable stamina compatibility",
+  "autohudcompat.configuration.enableStaminaCompatibility.tooltip": "Enable AutoHud compatibility for ParCool's stamina bar.",
+  "autohudcompat.configuration.forceHiddenHungerCompatibility": "Force hidden hunger compatibility",
+  "autohudcompat.configuration.forceHiddenHungerCompatibility.tooltip": "Treat the hunger bar as hidden even when Well Seasoned is not installed. Enable this for other mods that hide the hunger bar.",
+  "autohudcompat.configuration.stickStaminaToBottom": "Stick stamina bar to bottom",
+  "autohudcompat.configuration.stickStaminaToBottom.tooltip": "Keep ParCool's stamina bar near the bottom when the hunger bar is hidden.",
+  "autohudcompat.configuration.staminaBottomDistance": "Stamina bar bottom distance",
+  "autohudcompat.configuration.staminaBottomDistance.tooltip": "Distance in pixels between the stamina bar and the bottom of the screen. Used when the stamina bar is stuck to the bottom."
+}
