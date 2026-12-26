@@ -1,6 +1,7 @@
 package com.xm666.autohudcompat.client;
 
 import com.alrex.parcool.common.attachment.Attachments;
+import com.alrex.parcool.common.attachment.common.Parkourability;
 import com.alrex.parcool.common.attachment.common.ReadonlyStamina;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.xm666.autohudcompat.config.ClientConfig;
@@ -139,6 +140,13 @@ public final class ParCoolCompat {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) {
             return false;
+        }
+
+        var parkourability = Parkourability.get(player);
+        for (var action : parkourability.getList()) {
+            if (action.wantsToShowStatusBar(player, parkourability)) {
+                return true;
+            }
         }
 
         ReadonlyStamina stamina = player.getData(Attachments.STAMINA);
