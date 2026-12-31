@@ -1,11 +1,11 @@
 package com.xm666.autohudcompat.mixin.client;
 
 import com.alrex.parcool.client.hud.impl.LightStaminaHUD;
-import com.alrex.parcool.common.attachment.common.Parkourability;
-import com.alrex.parcool.common.attachment.common.ReadonlyStamina;
+import com.alrex.parcool.common.capability.Parkourability;
+import com.alrex.parcool.common.capability.IStamina;
 import com.xm666.autohudcompat.client.ParCoolCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import org.objectweb.asm.Opcodes;
@@ -24,10 +24,13 @@ public abstract class LightStaminaHUDMixin {
 
     @Inject(method = "render", at = @At("HEAD"))
     private void autohudcompat$keepVisibleWhenNotFull(
+            ForgeGui gui,
             GuiGraphics graphics,
             Parkourability parkourability,
-            ReadonlyStamina stamina,
+            IStamina stamina,
             float partialTick,
+            int width,
+            int height,
             CallbackInfo callbackInfo) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && ParCoolCompat.shouldKeepStaminaRendering()) {
@@ -49,9 +52,9 @@ public abstract class LightStaminaHUDMixin {
             method = "render",
             at = @At(
                     value = "FIELD",
-                    target = "Lnet/minecraft/client/gui/Gui;rightHeight:I",
+                    target = "Lnet/minecraftforge/client/gui/overlay/ForgeGui;rightHeight:I",
                     ordinal = 0, opcode = Opcodes.GETFIELD))
-    private int autohudcompat$ignoreHiddenHungerHeight(Gui gui) {
+    private int autohudcompat$ignoreHiddenHungerHeight(ForgeGui gui) {
         return ParCoolCompat.getStaminaRightHeight(gui.rightHeight);
     }
 }

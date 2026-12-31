@@ -1,8 +1,7 @@
 package com.xm666.autohudcompat.client;
 
-import com.alrex.parcool.common.attachment.Attachments;
-import com.alrex.parcool.common.attachment.common.Parkourability;
-import com.alrex.parcool.common.attachment.common.ReadonlyStamina;
+import com.alrex.parcool.common.capability.Parkourability;
+import com.alrex.parcool.common.capability.IStamina;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.xm666.autohudcompat.config.ClientConfig;
 import mod.crend.autohud.AutoHud;
@@ -12,15 +11,17 @@ import mod.crend.autohud.render.ComponentRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraft.util.Mth;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 
 public final class ParCoolCompat {
     private static final ResourceLocation STAMINA_LAYER =
-            ResourceLocation.fromNamespaceAndPath("parcool", "hud.stamina");
+            new ResourceLocation("parcool", "hud.stamina.host");
     private static final String WELL_SEASONED_MOD_ID = "well_seasoned";
     private static final int STAMINA_ICON_HEIGHT = 9;
     private static final int STATUS_BAR_ROW_HEIGHT = 10;
@@ -33,8 +34,8 @@ public final class ParCoolCompat {
     private static double staminaAnimationOffsetDelta;
 
     @SubscribeEvent
-    public static void updateStaminaAppearance(ClientTickEvent.Post event) {
-        if (!isStaminaCompatibilityEnabled()) {
+    public static void updateStaminaAppearance(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !isStaminaCompatibilityEnabled()) {
             return;
         }
 
@@ -55,8 +56,8 @@ public final class ParCoolCompat {
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
-    public static void beforeStaminaRender(RenderGuiLayerEvent.Pre event) {
-        if (!isStaminaCompatibilityEnabled() || !STAMINA_LAYER.equals(event.getName()) || event.isCanceled()) {
+    public static void beforeStaminaRender(RenderGuiOverlayEvent.Pre event) {
+        if (!isStaminaCompatibilityEnabled() || !STAMINA_LAYER.equals(event.getOverlay().id()) || event.isCanceled()) {
             return;
         }
 
@@ -79,15 +80,15 @@ public final class ParCoolCompat {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
-    public static void cleanupCanceledStaminaRender(RenderGuiLayerEvent.Pre event) {
-        if (STAMINA_LAYER.equals(event.getName()) && event.isCanceled()) {
+    public static void cleanupCanceledStaminaRender(RenderGuiOverlayEvent.Pre event) {
+        if (STAMINA_LAYER.equals(event.getOverlay().id()) && event.isCanceled()) {
             endStaminaTransform(event.getGuiGraphics());
         }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
-    public static void afterStaminaRender(RenderGuiLayerEvent.Post event) {
-        if (STAMINA_LAYER.equals(event.getName())) {
+    public static void afterStaminaRender(RenderGuiOverlayEvent.Post event) {
+        if (STAMINA_LAYER.equals(event.getOverlay().id())) {
             endStaminaTransform(event.getGuiGraphics());
         }
     }
@@ -105,14 +106,14 @@ public final class ParCoolCompat {
         }
     }
 
-    private static void beginStaminaTransform(RenderGuiLayerEvent.Pre event) {
-        int rightHeight = Minecraft.getInstance().gui.rightHeight;
+    private static void beginStaminaTransform(RenderGuiOverlayEvent.Pre event) {
+        int rightHeight = ((ForgeGui) Minecraft.getInstance().gui).rightHeight;
         int bottomDistance = ClientConfig.STAMINA_BOTTOM_DISTANCE.get();
         int bottomOffset = Math.max(
                 0, rightHeight - STAMINA_ICON_HEIGHT - bottomDistance);
         double hideProgress = Components.Hunger.offset
                 + AutoHudRenderer.tickDelta * Components.Hunger.offsetDelta;
-        hideProgress = Math.clamp(hideProgress, 0.0, 1.0);
+        hideProgress = Mth.clamp(hideProgress, 0.0, 1.0);
 
         double targetOffset;
         if (ClientConfig.STICK_STAMINA_TO_BOTTOM.get()) {
@@ -123,7 +124,7 @@ public final class ParCoolCompat {
                     : 0.0;
         }
         double offscreenOffset = rightHeight + bottomDistance;
-        double animationOffset = Math.clamp(
+        double animationOffset = Mth.clamp(
                 staminaAnimationOffset + AutoHudRenderer.tickDelta * staminaAnimationOffsetDelta,
                 0.0,
                 1.0);
@@ -143,14 +144,15 @@ public final class ParCoolCompat {
         }
 
         var parkourability = Parkourability.get(player);
+        if (parkourability == null) return false;
         for (var action : parkourability.getList()) {
             if (action.wantsToShowStatusBar(player, parkourability)) {
                 return true;
             }
         }
 
-        ReadonlyStamina stamina = player.getData(Attachments.STAMINA);
-        return stamina.value() < stamina.max();
+        IStamina stamina = IStamina.get(player);
+        return stamina != null && stamina.get() < stamina.getActualMaxStamina();
     }
 
     public static boolean shouldKeepStaminaRendering() {
@@ -167,7 +169,7 @@ public final class ParCoolCompat {
             return 1.0F;
         }
 
-        double animationOffset = Math.clamp(
+        double animationOffset = Mth.clamp(
                 staminaAnimationOffset + AutoHudRenderer.tickDelta * staminaAnimationOffsetDelta,
                 0.0,
                 1.0);

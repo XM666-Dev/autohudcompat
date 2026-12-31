@@ -2,7 +2,8 @@
   "required": true,
   "package": "com.xm666.autohudcompat.mixin",
   "plugin": "com.xm666.autohudcompat.mixin.AutoHudCompatMixinPlugin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
+"refmap": "autohudcompat.refmap.json",
   "client": [
     "client.LightStaminaHUDMixin",
     "client.StaminaHUDMixin"

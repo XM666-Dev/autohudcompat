@@ -11,7 +11,8 @@ modId="${mod_id}" #mandatory
 
 version="${mod_version}" #mandatory
 
-displayName="${mod_name}" #mandatory
+displayName="${mod_name}"
+displayTest="IGNORE_ALL_VERSION" #mandatory
 
 logoFile="logo.png"
 
@@ -21,36 +22,37 @@ description='''
 A mod that adds extra mod supports for AutoHud.
 '''
 
-[[mixins]]
-config="${mod_id}.mixins.json"
-
-#[[accessTransformers]]
-#file="META-INF/accesstransformer.cfg"
-
 [[dependencies.${mod_id}]] #optional
-    modId="neoforge" #mandatory
-    type="required" #mandatory
-    versionRange="[${neo_version},)" #mandatory
+    modId="forge" #mandatory
+    mandatory=true #mandatory
+    versionRange="${forge_version_range}" #mandatory
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="minecraft"
-    type="required"
+    mandatory=true
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
 
 [[dependencies.${mod_id}]]
     modId="autohud"
-    type="required"
-    versionRange="[8.13,)"
+    mandatory=true
+    versionRange="[8.14,)"
     ordering="AFTER"
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
     modId="parcool"
-    type="optional"
+    mandatory=false
     versionRange="[3.4.3.3,4.0.0.0)"
+    ordering="AFTER"
+    side="CLIENT"
+
+[[dependencies.${mod_id}]]
+    modId="cloth_config"
+    mandatory=true
+    versionRange="[11.1.136,12)"
     ordering="AFTER"
     side="CLIENT"

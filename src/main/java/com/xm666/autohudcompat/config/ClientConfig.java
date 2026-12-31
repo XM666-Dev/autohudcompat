@@ -1,16 +1,16 @@
 package com.xm666.autohudcompat.config;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class ClientConfig {
-    public static final ModConfigSpec SPEC;
-    public static final ModConfigSpec.BooleanValue ENABLE_STAMINA_COMPATIBILITY;
-    public static final ModConfigSpec.BooleanValue FORCE_HIDDEN_HUNGER_COMPATIBILITY;
-    public static final ModConfigSpec.BooleanValue STICK_STAMINA_TO_BOTTOM;
-    public static final ModConfigSpec.IntValue STAMINA_BOTTOM_DISTANCE;
+    public static final ForgeConfigSpec SPEC;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_STAMINA_COMPATIBILITY;
+    public static final ForgeConfigSpec.BooleanValue FORCE_HIDDEN_HUNGER_COMPATIBILITY;
+    public static final ForgeConfigSpec.BooleanValue STICK_STAMINA_TO_BOTTOM;
+    public static final ForgeConfigSpec.IntValue STAMINA_BOTTOM_DISTANCE;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
         ENABLE_STAMINA_COMPATIBILITY = builder
                 .comment("Enable AutoHud compatibility for ParCool's stamina bar.")
                 .define("enableStaminaCompatibility", true);
