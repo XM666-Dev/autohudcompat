@@ -3,13 +3,13 @@ package com.xm666.autohudcompat;
 import com.mojang.logging.LogUtils;
 import com.xm666.autohudcompat.client.ParCoolCompat;
 import com.xm666.autohudcompat.config.ClientConfig;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 import com.xm666.autohudcompat.config.ClientConfigScreen;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
 @Mod(AutoHudCompat.MODID)

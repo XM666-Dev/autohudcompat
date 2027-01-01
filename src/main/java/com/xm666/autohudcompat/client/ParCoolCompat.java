@@ -1,7 +1,7 @@
 package com.xm666.autohudcompat.client;
 
-import com.alrex.parcool.common.capability.Parkourability;
 import com.alrex.parcool.common.capability.IStamina;
+import com.alrex.parcool.common.capability.Parkourability;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.xm666.autohudcompat.config.ClientConfig;
 import mod.crend.autohud.AutoHud;
@@ -11,13 +11,13 @@ import mod.crend.autohud.render.ComponentRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraftforge.client.event.RenderGuiOverlayEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
-import net.minecraft.util.Mth;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 
 public final class ParCoolCompat {
     private static final ResourceLocation STAMINA_LAYER =

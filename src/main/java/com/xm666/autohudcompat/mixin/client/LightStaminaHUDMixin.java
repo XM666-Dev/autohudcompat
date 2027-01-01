@@ -1,13 +1,13 @@
 package com.xm666.autohudcompat.mixin.client;
 
 import com.alrex.parcool.client.hud.impl.LightStaminaHUD;
-import com.alrex.parcool.common.capability.Parkourability;
 import com.alrex.parcool.common.capability.IStamina;
+import com.alrex.parcool.common.capability.Parkourability;
 import com.xm666.autohudcompat.client.ParCoolCompat;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
